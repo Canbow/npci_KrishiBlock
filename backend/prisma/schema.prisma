@@ -1,0 +1,84 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum LoanStatus {
+  REQUESTED
+  UNDERWRITING_APPROVED
+  UNDERWRITING_REJECTED
+  DISBURSED
+  REPAID
+  DEFAULTED
+}
+
+enum AssetStatus {
+  MINTED
+  PLEDGED
+  SETTLED
+  DEFAULTED
+}
+
+model User {
+  id            String   @id @default(uuid())
+  fullName      String
+  phone         String   @unique
+  vpa           String   // UPI Virtual Payment Address (e.g., farmer@upi)
+  role          String   // FARMER, WAREHOUSE_AGENT, CITI_BANKER
+  creditScore   Int      @default(720)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  assets        Asset[]
+  loans         Loan[]
+}
+
+model Asset {
+  id                 String      @id // Asset ID on Hyperledger Fabric
+  farmerId           String
+  farmer             User        @relation(fields: [farmerId], references: [id])
+  commodity          String      // e.g. Wheat, Paddy, Cotton
+  weightKg           Float
+  grade              String      // Grade A, Grade B
+  warehouseId        String
+  estimatedValueINR  Float
+  status             AssetStatus @default(MINTED)
+  mintTxHash         String?
+  pledgeTxHash       String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  loans              Loan[]
+}
+
+model Loan {
+  id                 String     @id @default(uuid())
+  farmerId           String
+  farmer             User       @relation(fields: [farmerId], references: [id])
+  assetId            String
+  asset              Asset      @relation(fields: [assetId], references: [id])
+  requestedAmountINR Float
+  approvedAmountINR  Float?
+  interestRate       Float      @default(8.5) // % per annum
+  tenureMonths       Int        @default(6)
+  status             LoanStatus @default(REQUESTED)
+  citiReferenceId    String?    // Citi Sandbox Underwriting Reference ID
+  npciUpiTxId        String?    // NPCI UPI Settlement Transaction ID
+  disbursedAt        DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+}
+
+model TransactionLog {
+  id           String   @id @default(uuid())
+  eventType    String   // MINT, PLEDGE, DISBURSE, SETTLE
+  assetId      String?
+  loanId       String?
+  txHash       String
+  payloadJson  String
+  createdAt    DateTime @default(now())
+}

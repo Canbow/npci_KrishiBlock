@@ -1,0 +1,24 @@
+{
+  "name": "krishiblock-chaincode",
+  "version": "1.0.0",
+  "description": "Hyperledger Fabric Chaincode for KrishiBlock RWA Tokenization",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "prestart": "npm run build",
+    "start": "fabric-chaincode-node start"
+  },
+  "dependencies": {
+    "fabric-contract-api": "^2.5.2",
+    "fabric-shim": "^2.5.2",
+    "krishiblock-monorepo": "file:.."
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
